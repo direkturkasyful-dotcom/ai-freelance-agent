@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>AI Freelance Agent</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#eaf0f8;background:#0b1220}
+*{box-sizing:border-box}body{margin:0}header{padding:22px 18px;background:#101827;border-bottom:1px solid #263449}
+h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#aab8ca;font-size:13px}
+main{max-width:980px;margin:auto;padding:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:#141f30;border:1px solid #29384d;border-radius:14px;padding:14px;margin-bottom:12px}
+.stat strong{display:block;font-size:22px;margin-top:6px}.muted{color:#aab8ca;font-size:12px}
+nav{display:flex;gap:8px;overflow:auto;margin:14px 0}button,.tab{border:0;border-radius:10px;padding:10px 13px;background:#25364d;color:#eef5ff;font-weight:600;cursor:pointer}
+.tab.active,button.primary{background:#2878d0}.tab{white-space:nowrap}
+input,textarea,select{width:100%;padding:11px;border-radius:9px;border:1px solid #3a4a60;background:#0e1725;color:#f4f7fb;margin:5px 0 12px}
+textarea{min-height:95px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:13px;color:#c5d0df}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.item{border:1px solid #304057;border-radius:10px;padding:11px;margin:8px 0}
+.item h3{font-size:15px;margin:0 0 5px}.pill{font-size:11px;color:#b8d9ff;background:#203b5a;padding:4px 8px;border-radius:20px}
+.hidden{display:none}.warn{background:#332b18;border-color:#6b5422;color:#f6dda1;font-size:12px;line-height:1.5}
+footer{color:#8190a5;text-align:center;font-size:11px;padding:20px}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}main{padding:12px}}
+</style>
+</head>
+<body>
+<header><h1>✦ AI Freelance Agent</h1><p>Pusat kendali proyek, asisten kerja, dan pencatatan keuangan</p></header>
+<main>
+<section class="stats">
+ <div class="card stat"><span class="muted">Total proyek</span><strong id="totalProjects">0</strong></div>
+ <div class="card stat"><span class="muted">Sedang dikerjakan</span><strong id="activeProjects">0</strong></div>
+ <div class="card stat"><span class="muted">Pemasukan tercatat</span><strong id="income">Rp0</strong></div>
+</section>
+<nav>
+ <button class="tab active" data-tab="projects">Proyek</button>
+ <button class="tab" data-tab="assistant">AI Assistant</button>
+ <button class="tab" data-tab="finance">Keuangan</button>
+ <button class="tab" data-tab="guide">Panduan</button>
+</nav>
+<section id="projects" class="panel">
+ <div class="card">
+  <h2>Tambah proyek</h2>
+  <label>Nama proyek</label><input id="pname" placeholder="Contoh: Artikel katalog produk">
+  <div class="grid"><div><label>Kategori</label><select id="pcat"><option>Penulisan / konten</option><option>Desain grafis</option><option>Website / programming</option><option>Data entry</option><option>Penerjemahan</option><option>Administrasi</option><option>Lainnya</option></select></div>
+  <div><label>Status</label><select id="pstatus"><option>Baru</option><option>Direncanakan</option><option>Dikerjakan</option><option>Menunggu pemeriksaan</option><option>Selesai</option></select></div></div>
+  <label>Brief / kebutuhan klien</label><textarea id="pbrief" placeholder="Tuliskan kebutuhan proyek. Jangan masukkan password, PIN, OTP, atau data rahasia."></textarea>
+  <button class="primary" id="addProject">Simpan proyek</button>
+ </div>
+ <div class="card"><div class="row"><h2>Daftar proyek</h2><span class="muted" id="projectCount">0 item</span></div><div id="projectList"></div></div>
+</section>
+<section id="assistant" class="panel hidden">
+ <div class="card">
+  <h2>AI Work Brief Builder</h2>
+  <p class="muted">Pilih proyek untuk membuat instruksi kerja yang bisa disalin ke layanan AI yang kamu gunakan.</p>
+  <label>Pilih proyek</label><select id="promptProject"></select>
+  <label>Jenis bantuan</label><select id="taskType"><option>Buat rencana kerja dan hasil awal</option><option>Periksa kualitas dan cari kesalahan</option><option>Buat draf artikel atau konten</option><option>Bantu pecahkan masalah kode</option><option>Buat konsep desain dan arahan visual</option><option>Susun pertanyaan klarifikasi untuk klien</option></select>
+  <button class="primary" id="makePrompt">Buat prompt</button>
+  <textarea id="promptOutput" placeholder="Prompt akan muncul di sini..." style="margin-top:12px"></textarea>
+  <button id="copyPrompt">Salin prompt</button>
+  <p class="muted">Koneksi model AI belum diaktifkan. Jangan tempelkan data pribadi klien atau informasi rahasia ke layanan AI tanpa izin.</p>
+ </div>
+</section>
+<section id="finance" class="panel hidden">
+ <div class="card">
+  <h2>Catat pemasukan</h2>
+  <label>Keterangan</label><input id="fdesc" placeholder="Contoh: Pembayaran proyek desain">
+  <label>Nominal rupiah</label><input id="famount" type="number" min="0" inputmode="numeric" placeholder="100000">
+  <label>Status</label><select id="fstatus"><option>Belum diterima</option><option>Sudah diterima</option></select>
+  <button class="primary" id="addFinance">Simpan catatan</button>
+ </div>
+ <div class="card"><h2>Riwayat keuangan</h2><div id="financeList"></div></div>
+ <div class="card warn">Ini hanya buku catatan manual, bukan layanan pembayaran atau transfer bank. Jangan simpan nomor kartu, PIN, password, OTP, atau kredensial rekening di aplikasi.</div>
+</section>
+<section id="guide" class="panel hidden">
+ <div class="card"><h2>Memulai</h2><ol><li>Tambah proyek dan tuliskan brief tanpa data rahasia.</li><li>Buka AI Assistant, pilih proyek, lalu buat prompt.</li><li>Salin prompt ke layanan AI yang kamu gunakan.</li><li>Periksa hasil, lisensi aset, dan persyaratan klien sebelum menyerahkan pekerjaan.</li><li>Catat pembayaran yang benar-benar sudah diterima.</li></ol></div>
+ <div class="card warn"><b>Privasi dan keselamatan</b><br>Data disimpan di penyimpanan browser pada perangkat ini. Menghapus data browser dapat menghapus catatan. Belum ada sinkronisasi cloud, login, AI API, pencarian pekerjaan otomatis, atau transfer uang otomatis. Gunakan platform dan layanan pembayaran sesuai batas usia dan ketentuannya; mintalah bantuan orang tua/wali bila diperlukan.</div>
+</section>
+</main>
+<footer>AI Freelance Agent • Starter lokal • Simpan salinan data penting secara aman</footer>
+<script>
+const $=id=>document.getElementById(id);
+let projects=JSON.parse(localStorage.getItem('afa_projects')||'[]');
+let finances=JSON.parse(localStorage.getItem('afa_finances')||'[]');
+const money=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+function persist(){localStorage.setItem('afa_projects',JSON.stringify(projects));localStorage.setItem('afa_finances',JSON.stringify(finances));render()}
+function render(){
+ $('totalProjects').textContent=projects.length;
+ $('activeProjects').textContent=projects.filter(p=>p.status==='Dikerjakan').length;
+ $('income').textContent=money(finances.filter(f=>f.status==='Sudah diterima').reduce((s,f)=>s+Number(f.amount),0));
+ $('projectCount').textContent=projects.length+' item';
+ $('projectList').innerHTML=projects.length?projects.map((p,i)=>`<div class="item"><div class="row"><h3>${esc(p.name)}</h3><span class="pill">${esc(p.status)}</span></div><div class="muted">${esc(p.category)} • ${esc(p.date)}</div><p>${esc(p.brief)}</p><label>Ubah status</label><select onchange="setStatus(${i},this.value)">${['Baru','Direncanakan','Dikerjakan','Menunggu pemeriksaan','Selesai'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}</select><button onclick="deleteProject(${i})">Hapus</button></div>`).join(''):'<p class="muted">Belum ada proyek. Tambahkan proyek pertama.</p>';
+ $('promptProject').innerHTML=projects.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
+ $('financeList').innerHTML=finances.length?finances.map((f,i)=>`<div class="item"><div class="row"><b>${esc(f.desc)}</b><span class="pill">${esc(f.status)}</span></div><p>${money(f.amount)}</p><button onclick="deleteFinance(${i})">Hapus</button></div>`).join(''):'<p class="muted">Belum ada catatan pembayaran.</p>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.setStatus=(i,s)=>{projects[i].status=s;persist()};
+window.deleteProject=i=>{if(confirm('Hapus proyek ini?')){projects.splice(i,1);persist()}};
+window.deleteFinance=i=>{if(confirm('Hapus catatan ini?')){finances.splice(i,1);persist()}};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.add('hidden'));b.classList.add('active');$(b.dataset.tab).classList.remove('hidden')});
+$('addProject').onclick=()=>{let name=$('pname').value.trim(),brief=$('pbrief').value.trim();if(!name||!brief)return alert('Isi nama dan brief proyek.');projects.push({name,brief,category:$('pcat').value,status:$('pstatus').value,date:new Date().toLocaleDateString('id-ID')});$('pname').value='';$('pbrief').value='';persist()};
+$('makePrompt').onclick=()=>{let p=projects[Number($('promptProject').value)];if(!p)return alert('Tambahkan proyek dahulu.');$('promptOutput').value=`Bertindak sebagai asisten profesional untuk proyek freelance ini.\nNama: ${p.name}\nKategori: ${p.category}\nBrief:\n${p.brief}\n\nTugas: ${$('taskType').value}.\nJangan mengarang fakta. Jelaskan asumsi, hal yang perlu diklarifikasi, dan langkah pemeriksaan kualitas. Jangan menghubungi klien, mengirim hasil, membuat janji, atau melakukan transaksi. Berikan hasil yang bisa saya tinjau dan edit.`};
+$('copyPrompt').onclick=async()=>{if(!$('promptOutput').value)return alert('Buat prompt dahulu.');try{await navigator.clipboard.writeText($('promptOutput').value);alert('Prompt disalin.')}catch(e){$('promptOutput').select();document.execCommand('copy');alert('Silakan tempel prompt yang sudah dipilih.')}};
+$('addFinance').onclick=()=>{let desc=$('fdesc').value.trim(),amount=Number($('famount').value);if(!desc||!Number.isFinite(amount)||amount<0)return alert('Isi keterangan dan nominal yang valid.');finances.push({desc,amount,status:$('fstatus').value});$('fdesc').value='';$('famount').value='';persist()};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>

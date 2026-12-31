@@ -1,0 +1,9 @@
+{
+  "name": "AI Freelance Business Agent",
+  "short_name": "AI Freelance",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "Dashboard proyek freelance lokal"
+}
